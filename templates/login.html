@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhishGuard AI | Secure Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="pg-login-body">
+
+    <main class="pg-login-layout">
+
+        <!-- LEFT BRAND PANEL -->
+        <section class="pg-brand-panel">
+            <a href="/" class="pg-brand">
+                <div class="pg-brand-mark">🛡</div>
+                <div>
+                    <h1>PhishGuard <span>AI</span></h1>
+                    <p>AI-Based Phishing Detection System</p>
+                </div>
+            </a>
+
+            <div class="pg-hero">
+                <div class="pg-eyebrow">
+                    <span class="pg-live-dot"></span>
+                    INTELLIGENT CYBERSECURITY
+                </div>
+
+                <h2>Stay Ahead of<br><span>Digital Threats.</span></h2>
+
+                <p class="pg-hero-description">
+                    Detect suspicious websites, analyze URLs and
+                    identify phishing threats with machine learning.
+                </p>
+
+                <div class="pg-visual">
+                    <div class="pg-orbit pg-orbit-one"></div>
+                    <div class="pg-orbit pg-orbit-two"></div>
+                    <div class="pg-visual-glow"></div>
+
+                    <div class="pg-shield">
+                        <div class="pg-shield-inner">🛡</div>
+                    </div>
+
+                    <div class="pg-scan-line"></div>
+
+                    <div class="pg-visual-caption">
+                        <span class="pg-live-dot"></span>
+                        AI SECURITY ENGINE ACTIVE
+                    </div>
+                </div>
+
+                <div class="pg-feature-list">
+                    <div class="pg-feature">
+                        <span class="pg-feature-icon">✦</span>
+                        <div>
+                            <strong>AI Threat Detection</strong>
+                            <small>Machine-learning powered URL classification</small>
+                        </div>
+                    </div>
+
+                    <div class="pg-feature">
+                        <span class="pg-feature-icon">⌕</span>
+                        <div>
+                            <strong>URL Intelligence</strong>
+                            <small>16 advanced URL security features</small>
+                        </div>
+                    </div>
+
+                    <div class="pg-feature">
+                        <span class="pg-feature-icon">◈</span>
+                        <div>
+                            <strong>Risk Assessment</strong>
+                            <small>Phishing risk analysis and security checks</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pg-brand-footer">
+                <span>© 2026 PhishGuard AI</span>
+                <span><i></i> SECURITY SYSTEM ONLINE</span>
+            </div>
+        </section>
+
+        <!-- RIGHT LOGIN PANEL -->
+        <section class="pg-form-panel">
+            <div class="pg-form-top">
+                <span class="pg-top-label">SECURE ACCESS PORTAL</span>
+                <span class="pg-version">VERSION 1.0</span>
+            </div>
+
+            <div class="pg-login-card">
+                <div class="pg-card-icon">🔐</div>
+
+                <div class="pg-form-heading">
+                    <span class="pg-small-label">WELCOME BACK</span>
+                    <h2>Sign in to continue</h2>
+                    <p>Access your PhishGuard AI security dashboard.</p>
+                </div>
+
+                {% if error %}
+                <div class="pg-error" role="alert">
+                    <span>⚠</span>
+                    {{ error }}
+                </div>
+                {% endif %}
+
+                <form action="/login" method="POST" class="pg-form">
+
+                    <div class="pg-field">
+                        <label for="username">USERNAME</label>
+                        <div class="pg-input-wrap">
+                            <span class="pg-input-icon">◉</span>
+                            <input type="text" id="username" name="username" placeholder="Enter your username"
+                                autocomplete="username" required>
+                        </div>
+                    </div>
+
+                    <div class="pg-field">
+                        <label for="password">PASSWORD</label>
+                        <div class="pg-input-wrap">
+                            <span class="pg-input-icon">◆</span>
+                            <input type="password" id="password" name="password" placeholder="Enter your password"
+                                autocomplete="current-password" required>
+                            <button type="button" class="pg-toggle-password" id="togglePassword"
+                                aria-label="Show password">Show</button>
+                        </div>
+                    </div>
+
+                    <div class="pg-form-options">
+                        <label class="pg-remember">
+                            <input type="checkbox" name="remember">
+                            <span>Remember me</span>
+                        </label>
+
+                        <a href="/update-password">Forgot password?</a>
+                    </div>
+
+                    <button type="submit" class="pg-submit">
+                        <span>ACCESS SECURITY DASHBOARD</span>
+                        <span class="pg-submit-arrow">→</span>
+                    </button>
+                </form>
+
+                <div class="pg-separator">
+                    <span></span>
+                    <small>SECURE AUTHENTICATION</small>
+                    <span></span>
+                </div>
+
+                <div class="pg-protected-note">
+                    <span>🔒</span>
+                    <p>
+                        Your account is protected.
+                        Authorized access only.
+                    </p>
+                </div>
+
+                <div class="pg-register">
+                    Don't have an account?
+                    <a href="/register">Create Account <span>→</span></a>
+                </div>
+            </div>
+
+            <div class="pg-form-footer">
+                PhishGuard AI · AI-Based Phishing Detection
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        const passwordInput = document.getElementById("password");
+        const togglePassword = document.getElementById("togglePassword");
+
+        togglePassword.addEventListener("click", function () {
+            const isHidden = passwordInput.type === "password";
+
+            passwordInput.type = isHidden ? "text" : "password";
+            togglePassword.textContent = isHidden ? "Hide" : "Show";
+            togglePassword.setAttribute(
+                "aria-label",
+                isHidden ? "Hide password" : "Show password"
+            );
+        });
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>PhishGuard AI | URL Scanner</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .voice-panel {
+            margin-top: 25px;
+            padding: 18px;
+            border: 1px solid #16445c;
+            border-radius: 12px;
+            background: rgba(0, 190, 230, 0.05);
+        }
+
+        .voice-panel h3 {
+            color: #00d5f5;
+            margin-bottom: 12px;
+        }
+
+        .voice-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+            margin-top: 14px;
+        }
+
+        .voice-controls button,
+        .voice-controls select {
+            padding: 9px 13px;
+            border: 1px solid #087b9c;
+            border-radius: 7px;
+            background: #071a2b;
+            color: #eafaff;
+            cursor: pointer;
+        }
+
+        .voice-controls button:hover {
+            background: #007e9f;
+        }
+
+        .voice-status {
+            color: #8eb8ca;
+            font-size: 13px;
+            margin-top: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="login-container">
+
+        <!-- LEFT SECURITY PANEL -->
+        <section class="security-panel">
+
+            <div class="brand">
+
+                <div class="shield">🛡️</div>
+
+                <div>
+                    <h1>
+                        PhishGuard <span>AI</span>
+                    </h1>
+
+                    <p>AI-Based Phishing Detection System</p>
+                </div>
+
+            </div>
+
+            <div class="hero-content">
+
+                <div class="status">
+                    <span class="status-dot"></span>
+                    SYSTEM SECURE
+                </div>
+
+                <h2>
+                    Scan URLs.<br>
+                    <span>Stop Threats.</span>
+                </h2>
+
+                <p>
+                    Analyze suspicious websites and detect
+                    potential phishing threats.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- RIGHT SCANNER PANEL -->
+        <section class="login-panel">
+
+            <div class="login-box">
+
+                <div class="login-heading">
+
+                    <p class="eyebrow">SECURITY CONSOLE</p>
+
+                    <h2>URL Scanner</h2>
+
+                    <p>
+                        Enter a website URL to check its security risk.
+                    </p>
+
+                </div>
+
+
+                <!-- ERROR -->
+                {% if error %}
+
+                <p class="error">
+                    {{ error }}
+                </p>
+
+                {% endif %}
+
+
+                <!-- SCAN FORM -->
+                <form id="scanForm" action="/scan" method="POST">
+
+                    <div class="input-group">
+
+                        <label>WEBSITE URL</label>
+
+                        <div class="input-wrapper">
+
+                            <span>◈</span>
+
+                            <input type="text" name="url" id="urlInput" placeholder="https://example.com"
+                                autocomplete="off" required>
+
+                        </div>
+
+                    </div>
+
+                    <button type="submit" class="login-button" id="analyzeButton">
+
+                        <span>ANALYZE URL</span>
+                        <b>→</b>
+
+                    </button>
+
+                </form>
+
+
+                <!-- VOICE ASSISTANT -->
+                <div class="voice-panel">
+
+                    <h3>🎙️ AI Voice Assistant</h3>
+
+                    <p>
+                        Listen to URL analysis announcements
+                        in your preferred language.
+                    </p>
+
+                    <div class="voice-controls">
+
+                        <select id="voiceLanguage">
+                            <option value="en">English</option>
+                            <option value="hi">Hindi</option>
+                        </select>
+
+                        <button type="button" id="voiceToggle">
+                            Voice ON
+                        </button>
+
+                        <button type="button" id="voicePlay">
+                            ▶ Play
+                        </button>
+
+                        <button type="button" id="voicePause">
+                            ⏸ Pause
+                        </button>
+
+                        <button type="button" id="voiceResume">
+                            ▶ Resume
+                        </button>
+
+                        <button type="button" id="voiceStop">
+                            ■ Stop
+                        </button>
+
+                    </div>
+
+                    <p class="voice-status" id="voiceStatus">
+                        Voice Assistant Ready
+                    </p>
+
+                </div>
+
+
+                <!-- SECURITY NOTE -->
+                <div class="security-note">
+
+                    <span>🔒</span>
+
+                    <p>
+                        URL analysis engine is active and ready.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- VOICE JAVASCRIPT -->
+    <script src="{{ url_for('static', filename='js/voice.js') }}"></script>
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const language = document.getElementById("voiceLanguage");
+            const toggle = document.getElementById("voiceToggle");
+            const play = document.getElementById("voicePlay");
+            const pause = document.getElementById("voicePause");
+            const resume = document.getElementById("voiceResume");
+            const stop = document.getElementById("voiceStop");
+            const status = document.getElementById("voiceStatus");
+            const form = document.getElementById("scanForm");
+            const button = document.getElementById("analyzeButton");
+
+            if (!window.PhishGuardVoice) {
+                status.textContent = "Voice assistant could not load.";
+                return;
+            }
+
+            language.addEventListener("change", function () {
+                PhishGuardVoice.setLanguage(language.value);
+                status.textContent = "Language changed.";
+            });
+
+            toggle.addEventListener("click", function () {
+
+                const enabled = PhishGuardVoice.toggle();
+
+                toggle.textContent = enabled ? "Voice ON" : "Voice OFF";
+
+                status.textContent = enabled
+                    ? "Voice Assistant Enabled"
+                    : "Voice Assistant Muted";
+            });
+
+            play.addEventListener("click", function () {
+                PhishGuardVoice.speak(
+                    "Welcome to PhishGuard AI. Your voice assistant is ready."
+                );
+                status.textContent = "Playing voice...";
+            });
+
+            pause.addEventListener("click", function () {
+                PhishGuardVoice.pause();
+                status.textContent = "Voice Paused";
+            });
+
+            resume.addEventListener("click", function () {
+                PhishGuardVoice.resume();
+                status.textContent = "Voice Resumed";
+            });
+
+            stop.addEventListener("click", function () {
+                PhishGuardVoice.stop();
+                status.textContent = "Voice Stopped";
+            });
+
+            form.addEventListener("submit", function (event) {
+
+                if (!form.checkValidity()) {
+                    return;
+                }
+
+                event.preventDefault();
+
+                button.disabled = true;
+                button.querySelector("span").textContent = "ANALYZING...";
+
+                status.textContent = "Analyzing URL. Please wait...";
+
+                PhishGuardVoice.startAnalysis();
+
+                // Allow the announcement to finish before navigation.
+                const messageDuration =
+                    language.value === "hi" ? 3500 : 3000;
+
+                setTimeout(function () {
+                    form.submit();
+                }, messageDuration);
+
+            });
+
+        });
+
+    </script>
+
+</body>
+
+</html>

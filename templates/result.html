@@ -1,0 +1,1585 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhishGuard AI | Scan Result</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        :root {
+            --bg: #020d18;
+            --panel: #061a2a;
+            --panel-2: #082237;
+            --line: #07506a;
+            --cyan: #08d8ef;
+            --cyan-soft: #74f1ff;
+            --muted: #91a9bc;
+            --text: #edf8ff;
+            --green: #00e5a0;
+            --red: #ff5571;
+            --amber: #ffc45c;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: radial-gradient(circle at 78% 0%, #09253a 0, var(--bg) 42%);
+            color: var(--text);
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        a {
+            color: inherit;
+        }
+
+        .sidebar {
+            position: fixed;
+            inset: 0 auto 0 0;
+            z-index: 20;
+            width: 130px;
+            padding: 17px 9px 12px;
+            display: flex;
+            flex-direction: column;
+            background: #031321;
+            border-right: 1px solid #06405a;
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 4px 3px 25px;
+        }
+
+        .sidebar-logo {
+            width: 29px;
+            height: 29px;
+            flex: 0 0 29px;
+            display: grid;
+            place-items: center;
+            border: 1px solid var(--cyan);
+            border-radius: 9px;
+            color: var(--cyan);
+            font-size: 17px;
+            box-shadow: 0 0 13px #00d9ef22;
+        }
+
+        .sidebar-brand strong {
+            display: block;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+        .sidebar-brand strong span {
+            color: var(--cyan);
+        }
+
+        .sidebar-brand small {
+            display: block;
+            margin-top: 3px;
+            color: #819caf;
+            font-size: 6px;
+            white-space: nowrap;
+        }
+
+        .sidebar-label {
+            padding: 0 7px 9px;
+            color: #6f91a8;
+            font-size: 8px;
+            letter-spacing: 1.2px;
+        }
+
+        .side-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .side-nav a {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 7px;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            color: #c4d8e8;
+            font-size: 9px;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: .18s ease;
+        }
+
+        .side-nav a:hover {
+            border-color: #08718a;
+            background: #082b40;
+            color: var(--cyan);
+        }
+
+        .side-nav a.active {
+            border-color: #00d9ef;
+            color: #00131c;
+            font-weight: 700;
+            background: linear-gradient(100deg, #08aeca, #08e0ef);
+            box-shadow: 0 0 13px #00d9ef30;
+        }
+
+        .nav-icon {
+            width: 14px;
+            text-align: center;
+            font-size: 12px;
+        }
+
+        .sidebar-bottom {
+            min-height: 95px;
+            margin-top: auto;
+            padding: 10px 5px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            border: 1px solid #087d9c;
+            border-radius: 10px;
+            background: #061c2c;
+            text-align: center;
+            font-size: 9px;
+        }
+
+        .sidebar-chip {
+            color: var(--cyan);
+            font-size: 22px;
+        }
+
+        .sidebar-bottom small {
+            color: #7d9ab0;
+            font-size: 8px;
+        }
+
+        .main-area {
+            min-height: 100vh;
+            margin-left: 130px;
+        }
+
+        .topbar {
+            height: 49px;
+            margin: 0 18px;
+            padding: 0 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid #07506a;
+            border-top: 0;
+            border-radius: 0 0 10px 10px;
+            background: #041827ef;
+        }
+
+        .topbar-label {
+            color: var(--cyan);
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1.1px;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            color: #c6d8e7;
+            font-size: 9px;
+        }
+
+        .avatar {
+            width: 22px;
+            height: 22px;
+            display: grid;
+            place-items: center;
+            border: 1px solid var(--cyan);
+            border-radius: 50%;
+            color: var(--cyan);
+            font-size: 8px;
+            font-weight: 700;
+        }
+
+        .result-page {
+            min-height: calc(100vh - 49px);
+            padding: 15px 18px 12px;
+        }
+
+        .result-container {
+            width: 100%;
+            max-width: 1180px;
+            margin: 0 auto;
+        }
+
+        .page-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0 0 12px;
+        }
+
+        .title-icon {
+            color: var(--cyan);
+            font-size: 22px;
+        }
+
+        .page-title h1 {
+            margin: 0;
+            font-size: 19px;
+            line-height: 1.2;
+        }
+
+        .page-title p {
+            margin: 3px 0 0;
+            color: var(--muted);
+            font-size: 9px;
+        }
+
+        .result-summary {
+            display: grid;
+            grid-template-columns: minmax(180px, 1.05fr) minmax(170px, 1.3fr) repeat(3, minmax(90px, .65fr));
+            gap: 10px;
+            align-items: center;
+            padding: 12px 14px;
+            margin-bottom: 11px;
+            border: 1px solid #087a69;
+            border-radius: 11px;
+            background: linear-gradient(105deg, #052b2c, #061c2d 75%);
+            box-shadow: 0 7px 24px #00000022;
+        }
+
+        .summary-status {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-width: 0;
+        }
+
+        .summary-shield {
+            color: var(--green);
+            font-size: 27px;
+            line-height: 1;
+        }
+
+        .summary-status small {
+            display: block;
+            margin-bottom: 4px;
+            color: #8ba9b7;
+            font-size: 8px;
+            letter-spacing: .8px;
+        }
+
+        .summary-status strong {
+            display: block;
+            color: var(--green);
+            font-size: 15px;
+        }
+
+        .summary-status strong.phishing {
+            color: var(--red);
+        }
+
+        .summary-url {
+            min-width: 0;
+            padding-left: 10px;
+            border-left: 1px solid #175361;
+        }
+
+        .summary-url small,
+        .summary-metric small {
+            display: block;
+            margin-bottom: 5px;
+            color: #88a5b8;
+            font-size: 8px;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+        }
+
+        .summary-url div {
+            overflow-wrap: anywhere;
+            color: #e1edf6;
+            font-size: 9px;
+            line-height: 1.4;
+        }
+
+        .summary-metric {
+            min-width: 0;
+            padding-left: 10px;
+            border-left: 1px solid #175361;
+        }
+
+        .summary-metric strong {
+            display: block;
+            color: var(--cyan);
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .summary-metric.engine strong {
+            font-size: 10px;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 10px;
+            align-items: start;
+        }
+
+        .content-column {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .card {
+            min-width: 0;
+            margin: 0;
+            padding: 12px;
+            border: 1px solid #07506a;
+            border-radius: 10px;
+            background: linear-gradient(145deg, #071e30, #061727);
+            box-shadow: 0 5px 18px #00000020;
+        }
+
+        .card h2 {
+            margin: 0 0 4px;
+            color: #f1f8ff;
+            font-size: 13px;
+        }
+
+        .card-subtitle {
+            margin: 0 0 10px;
+            color: #91a9bc;
+            font-size: 8px;
+            line-height: 1.5;
+        }
+
+        .reason {
+            display: flex;
+            align-items: flex-start;
+            gap: 7px;
+            padding: 8px;
+            margin-bottom: 6px;
+            border: 1px solid #153c4f;
+            border-radius: 7px;
+            background: #041522;
+            color: #c9dbe8;
+            font-size: 9px;
+            line-height: 1.45;
+        }
+
+        .reason:last-child {
+            margin-bottom: 0;
+        }
+
+        .reason-icon {
+            width: 18px;
+            height: 18px;
+            flex: 0 0 18px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: #073d3c;
+            color: var(--green);
+            font-size: 10px;
+        }
+
+        .voice-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .voice-controls select,
+        .voice-controls button {
+            min-height: 27px;
+            padding: 5px 8px;
+            border: 1px solid #17617a;
+            border-radius: 6px;
+            background: #071a2a;
+            color: #eaf8ff;
+            font-size: 8px;
+            cursor: pointer;
+        }
+
+        .voice-controls button:hover {
+            border-color: var(--cyan);
+            color: var(--cyan);
+        }
+
+        #voiceToggle {
+            border-color: #00a978;
+            color: var(--green);
+        }
+
+        #voiceStatus {
+            margin: 9px 0 0;
+            padding: 6px 8px;
+            border: 1px solid #087d69;
+            border-radius: 6px;
+            background: #032a2a;
+            color: var(--green);
+            font-size: 8px;
+        }
+
+        .risk-item {
+            margin-bottom: 9px;
+        }
+
+        .risk-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .risk-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 5px;
+            font-size: 9px;
+        }
+
+        .risk-name {
+            color: #c4d8e7;
+        }
+
+        .risk-percent {
+            color: var(--cyan);
+            font-weight: 700;
+        }
+
+        .risk-bar {
+            height: 6px;
+            overflow: hidden;
+            border: 1px solid #153d55;
+            border-radius: 20px;
+            background: #03111d;
+        }
+
+        .risk-fill {
+            width: 0;
+            height: 100%;
+            border-radius: 20px;
+            background: linear-gradient(90deg, #00a9c7, #08e4f4);
+            transition: width .5s ease;
+        }
+
+        .risk-overall {
+            margin-top: 10px;
+            padding-top: 9px;
+            border-top: 1px solid #174056;
+        }
+
+        .risk-overall .risk-name {
+            color: #fff;
+            font-weight: 700;
+        }
+
+        .feature-summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin: 0 0 9px;
+        }
+
+        .feature-count {
+            color: var(--cyan);
+            font-size: 8px;
+            font-weight: 700;
+            border: 1px solid #146078;
+            background: #062638;
+            border-radius: 20px;
+            padding: 4px 7px;
+            white-space: nowrap;
+        }
+
+        .feature-wrap {
+            overflow-x: auto;
+        }
+
+        .feature-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .feature-table th {
+            padding: 7px 6px;
+            border-bottom: 1px solid #174056;
+            color: var(--cyan);
+            font-size: 8px;
+            text-align: left;
+            text-transform: uppercase;
+        }
+
+        .feature-table td {
+            padding: 7px 6px;
+            border-bottom: 1px solid #102d42;
+            font-size: 8px;
+            vertical-align: top;
+        }
+
+        .feature-index {
+            width: 23px;
+            color: #718ba3;
+        }
+
+        .feature-name {
+            color: #e1edf6;
+            font-weight: 700;
+            min-width: 125px;
+        }
+
+        .feature-analysis {
+            display: block;
+            margin-top: 3px;
+            color: #829caf;
+            font-size: 7px;
+            line-height: 1.45;
+            font-weight: 400;
+        }
+
+        .feature-value {
+            color: var(--cyan);
+            font-weight: 700;
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .feature-more {
+            margin-top: 8px;
+            border: 1px solid #12445b;
+            border-radius: 7px;
+            background: #041725;
+        }
+
+        .feature-more summary {
+            padding: 8px 9px;
+            cursor: pointer;
+            color: var(--cyan);
+            font-size: 8px;
+            font-weight: 700;
+            list-style-position: inside;
+        }
+
+        .feature-more[open] summary {
+            border-bottom: 1px solid #12445b;
+        }
+
+        .feature-note {
+            margin: 7px 0 0;
+            color: #829caf;
+            font-size: 7px;
+            line-height: 1.5;
+        }
+
+        .live-check {
+            display: flex;
+            align-items: flex-start;
+            gap: 7px;
+            padding: 7px;
+            margin-bottom: 6px;
+            border: 1px solid #153c4f;
+            border-radius: 7px;
+            background: #041522;
+        }
+
+        .live-check:last-child {
+            margin-bottom: 0;
+        }
+
+        .live-check-icon {
+            width: 19px;
+            height: 19px;
+            flex: 0 0 19px;
+            display: grid;
+            place-items: center;
+            border-radius: 6px;
+            background: #0b3041;
+            color: var(--cyan);
+            font-size: 10px;
+        }
+
+        .live-check-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .live-check-title {
+            margin-bottom: 3px;
+            color: #e0edf7;
+            font-size: 8px;
+            font-weight: 700;
+        }
+
+        .live-check-detail {
+            overflow-wrap: anywhere;
+            color: #91a9bc;
+            font-size: 8px;
+            line-height: 1.4;
+        }
+
+        .live-status {
+            padding: 3px 6px;
+            border: 1px solid #205c49;
+            border-radius: 6px;
+            color: var(--green);
+            font-size: 7px;
+            white-space: nowrap;
+        }
+
+        .whois-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid #12344a;
+            font-size: 8px;
+        }
+
+        .whois-row:last-child {
+            border-bottom: 0;
+        }
+
+        .whois-label {
+            color: #91a9bc;
+        }
+
+        .whois-value {
+            color: var(--cyan);
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .actions {
+            display: flex;
+            gap: 9px;
+            margin-top: 11px;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #087e9d;
+            border-radius: 7px;
+            text-align: center;
+            text-decoration: none;
+            font-size: 9px;
+            font-weight: 700;
+            transition: .2s;
+        }
+
+        .primary-btn {
+            border-color: var(--cyan);
+            background: linear-gradient(100deg, #079dc8, #0bc9e4);
+            color: #031522;
+        }
+
+        .secondary-btn {
+            background: #0a263a;
+            color: #e0f1fa;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 13px #00d9ef25;
+        }
+
+        .footer {
+            padding: 12px 5px 3px;
+            color: #718ba3;
+            text-align: center;
+            font-size: 8px;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 900px) {
+            .result-summary {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+
+            .summary-status,
+            .summary-url {
+                grid-column: span 3;
+            }
+
+            .summary-url {
+                padding: 8px 0 0;
+                border-left: 0;
+                border-top: 1px solid #175361;
+            }
+
+            .summary-metric {
+                padding-left: 8px;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .sidebar {
+                width: 58px;
+                padding: 14px 5px;
+            }
+
+            .sidebar-brand {
+                justify-content: center;
+                padding: 3px 0 22px;
+            }
+
+            .sidebar-brand>div:last-child,
+            .sidebar-label,
+            .side-nav a span:not(.nav-icon),
+            .sidebar-bottom {
+                display: none;
+            }
+
+            .side-nav a {
+                justify-content: center;
+                padding: 10px 4px;
+            }
+
+            .main-area {
+                margin-left: 58px;
+            }
+
+            .topbar {
+                margin: 0 8px;
+                padding: 0 9px;
+            }
+
+            .topbar-right strong {
+                display: none;
+            }
+
+            .result-page {
+                padding: 12px 9px;
+            }
+
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .result-summary {
+                gap: 8px;
+                padding: 10px;
+            }
+
+            .summary-metric strong {
+                font-size: 12px;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="sidebar-brand">
+            <div class="sidebar-logo">🛡</div>
+            <div>
+                <strong>PhishGuard <span>AI</span></strong>
+                <small>AI-Based Phishing Detection System</small>
+            </div>
+        </div>
+
+        <div class="sidebar-label">MENU</div>
+
+        <nav class="side-nav">
+            <a href="/dashboard">
+                <span class="nav-icon">⌂</span>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="/dashboard#scanner">
+                <span class="nav-icon">⌕</span>
+                <span>URL Scanner</span>
+            </a>
+
+            <a href="/history">
+                <span class="nav-icon">◷</span>
+                <span>Scan History</span>
+            </a>
+
+            <a href="/security-report">
+                <span class="nav-icon">▤</span>
+                <span>Security Report</span>
+            </a>
+
+            <a href="/download-report">
+                <span class="nav-icon">⇩</span>
+                <span>Download Report</span>
+            </a>
+
+            <a href="/dashboard#model">
+                <span class="nav-icon">⚙</span>
+                <span>Model Information</span>
+            </a>
+
+            <a href="/dashboard#about">
+                <span class="nav-icon">ⓘ</span>
+                <span>About Project</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-chip">⌘</div>
+            <strong>AI Powered<br>Phishing Detection</strong>
+            <small>Version 1.0</small>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-area">
+
+        <header class="topbar">
+            <div class="topbar-label">SECURE ACCESS PORTAL</div>
+
+            <div class="topbar-right">
+                <span>♧</span>
+                <span class="avatar">SA</span>
+                <strong>Security Analyst</strong>
+                <span>⌄</span>
+            </div>
+        </header>
+
+        <div class="result-page">
+
+            <div class="result-container">
+
+                <!-- PAGE TITLE -->
+                <div class="page-title">
+                    <span class="title-icon">🛡</span>
+                    <div>
+                        <h1>Scan Result</h1>
+                        <p>Detailed security analysis and AI prediction result for the scanned URL.</p>
+                    </div>
+                </div>
+
+                {% set risk_data = risk_breakdown|default({}, true) %}
+
+                <!-- RESULT SUMMARY -->
+                <section class="result-summary">
+
+                    <div class="summary-status">
+                        <span class="summary-shield">
+                            {% if result|lower == 'phishing' %}⚠{% else %}🛡{% endif %}
+                        </span>
+
+                        <div>
+                            <small>SCAN RESULT</small>
+
+                            {% if result|lower == 'phishing' %}
+                            <strong class="phishing">Phishing URL</strong>
+                            {% else %}
+                            <strong>Safe URL</strong>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="summary-url">
+                        <small>Scanned URL</small>
+                        <div>{{ url }}</div>
+                    </div>
+
+                    <div class="summary-metric">
+                        <small>Risk Score</small>
+                        <strong>{{ risk_data.get('overall', score|default(0)) }}%</strong>
+                    </div>
+
+                    <div class="summary-metric">
+                        <small>AI Confidence</small>
+                        <strong>{{ confidence|default(0) }}%</strong>
+                    </div>
+
+                    <div class="summary-metric engine">
+                        <small>Detection Engine</small>
+                        <strong>Random Forest</strong>
+                    </div>
+
+                </section>
+
+                <!-- TWO COLUMN CONTENT -->
+                <div class="content-grid">
+
+                    <!-- LEFT COLUMN -->
+                    <div class="content-column">
+
+                        <!-- WHY THIS URL -->
+                        <section class="card">
+
+                            <h2>⌕ Why This URL?</h2>
+
+                            <p class="card-subtitle">
+                                AI-generated explanation based on detected URL characteristics.
+                            </p>
+
+                            {% if reasons %}
+
+                            {% for reason in reasons %}
+                            <div class="reason">
+                                <span class="reason-icon">✓</span>
+                                <div>{{ reason }}</div>
+                            </div>
+                            {% endfor %}
+
+                            {% else %}
+
+                            <div class="reason">
+                                <span class="reason-icon">✓</span>
+                                <div>No additional explanation is available for this scan.</div>
+                            </div>
+
+                            {% endif %}
+
+                        </section>
+
+                        <!-- RISK BREAKDOWN -->
+                        <section class="card">
+
+                            <h2>▥ Risk Breakdown</h2>
+
+                            <p class="card-subtitle">
+                                Category-wise analysis based on extracted URL security features.
+                            </p>
+
+                            <div class="risk-item">
+
+                                <div class="risk-row">
+                                    <span class="risk-name">URL Structure</span>
+                                    <span class="risk-percent">
+                                        {{ risk_data.get('url_structure', 0) }}%
+                                    </span>
+                                </div>
+
+                                <div class="risk-bar">
+                                    <div class="risk-fill" data-width="{{ risk_data.get('url_structure', 0) }}">
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="risk-item">
+
+                                <div class="risk-row">
+                                    <span class="risk-name">Domain</span>
+                                    <span class="risk-percent">
+                                        {{ risk_data.get('domain', 0) }}%
+                                    </span>
+                                </div>
+
+                                <div class="risk-bar">
+                                    <div class="risk-fill" data-width="{{ risk_data.get('domain', 0) }}">
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="risk-item">
+
+                                <div class="risk-row">
+                                    <span class="risk-name">Security</span>
+                                    <span class="risk-percent">
+                                        {{ risk_data.get('security', 0) }}%
+                                    </span>
+                                </div>
+
+                                <div class="risk-bar">
+                                    <div class="risk-fill" data-width="{{ risk_data.get('security', 0) }}">
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="risk-item">
+
+                                <div class="risk-row">
+                                    <span class="risk-name">Numeric Signals</span>
+                                    <span class="risk-percent">
+                                        {{ risk_data.get('numeric', 0) }}%
+                                    </span>
+                                </div>
+
+                                <div class="risk-bar">
+                                    <div class="risk-fill" data-width="{{ risk_data.get('numeric', 0) }}">
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="risk-item risk-overall">
+
+                                <div class="risk-row">
+                                    <span class="risk-name">Overall Phishing Risk</span>
+                                    <span class="risk-percent">
+                                        {{ score|default(0) }}%
+                                    </span>
+                                </div>
+
+                                <div class="risk-bar">
+                                    <div class="risk-fill"
+                                        data-width="{{ risk_data.get('overall', score|default(0)) }}">
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </section>
+
+                        <!-- LIVE SECURITY INTELLIGENCE -->
+                        <section class="card">
+
+                            <h2>🔐 Live Security Intelligence</h2>
+
+                            <p class="card-subtitle">
+                                Live DNS, SSL/TLS, HTTP and redirect checks for the scanned URL.
+                            </p>
+
+                            {% if live_checks %}
+
+                            {% for check_name, check_value in live_checks.items() %}
+
+                            <div class="live-check">
+
+                                <div class="live-check-icon">◉</div>
+
+                                <div class="live-check-content">
+
+                                    <div class="live-check-title">
+                                        {{ check_name.replace('_', ' ')|title }}
+                                    </div>
+
+                                    <div class="live-check-detail">
+
+                                        {% if check_value is mapping %}
+                                        {{ check_value.get('detail', check_value) }}
+                                        {% else %}
+                                        {{ check_value }}
+                                        {% endif %}
+
+                                    </div>
+
+                                </div>
+
+                                {% if check_value is mapping %}
+                                {% set check_status = check_value.get('status', 'Checked') %}
+                                {% else %}
+                                {% set check_status = 'Checked' %}
+                                {% endif %}
+
+                                <span class="live-status">
+                                    {{ check_status }}
+                                </span>
+
+                            </div>
+
+                            {% endfor %}
+
+                            {% else %}
+
+                            <div class="reason">
+                                Security intelligence details are not available for this scan.
+                            </div>
+
+                            {% endif %}
+
+                        </section>
+
+                        <!-- WHOIS AND DOMAIN AGE -->
+                        <section class="card">
+
+                            <h2>🌐 WHOIS &amp; Domain Age</h2>
+
+                            <p class="card-subtitle">
+                                Domain registration details retrieved through WHOIS.
+                            </p>
+
+                            {% if whois_info %}
+
+                            {% if whois_info is mapping %}
+
+                            {% for key, value in whois_info.items() %}
+
+                            <div class="whois-row">
+
+                                <span class="whois-label">
+                                    {{ key.replace('_', ' ')|title }}
+                                </span>
+
+                                <span class="whois-value">
+                                    {{ value if value else 'Unavailable' }}
+                                </span>
+
+                            </div>
+
+                            {% endfor %}
+
+                            {% else %}
+
+                            <div class="reason">
+                                {{ whois_info }}
+                            </div>
+
+                            {% endif %}
+
+                            {% else %}
+
+                            <div class="reason">
+                                WHOIS information is unavailable for this scan.
+                            </div>
+
+                            {% endif %}
+
+                        </section>
+
+                    </div>
+
+                    <!-- RIGHT COLUMN -->
+                    <div class="content-column">
+
+                        <!-- AI VOICE ASSISTANT -->
+                        <section class="card" id="voicePanel">
+
+                            <h2>🎙 AI Voice Assistant</h2>
+
+                            <p class="card-subtitle">
+                                Get real-time scan results in voice (Hindi / English).
+                            </p>
+
+                            <div class="voice-controls">
+
+                                <select id="voiceLanguage" aria-label="Voice language">
+                                    <option value="en">English</option>
+                                    <option value="hi">Hindi</option>
+                                </select>
+
+                                <button type="button" id="voiceToggle">
+                                    Voice ON
+                                </button>
+
+                                <button type="button" id="voicePlay">
+                                    ▶ Play
+                                </button>
+
+                                <button type="button" id="voicePause">
+                                    Ⅱ Pause
+                                </button>
+
+                                <button type="button" id="voiceResume">
+                                    ▶ Resume
+                                </button>
+
+                                <button type="button" id="voiceStop">
+                                    ■ Stop
+                                </button>
+
+                            </div>
+
+                            <p id="voiceStatus">Voice Assistant Ready</p>
+
+                        </section>
+
+                        <!-- 16 URL FEATURE ANALYSIS -->
+                        <section class="card">
+
+                            <h2>▦ 16 URL Feature Analysis</h2>
+
+                            <p class="card-subtitle">
+                                All extracted model inputs with their actual scan values and what each feature tells us.
+                            </p>
+
+                            {% set feature_labels = {
+                            'url_length': 'URL Length',
+                            'has_ip_address': 'IP Address in URL',
+                            'dot_count': 'Dot Count',
+                            'https_flag': 'HTTPS Flag',
+                            'url_entropy': 'URL Entropy',
+                            'token_count': 'Token Count',
+                            'subdomain_count': 'Subdomain Count',
+                            'query_param_count': 'Query Parameter Count',
+                            'tld_length': 'TLD Length',
+                            'path_length': 'Path Length',
+                            'has_hyphen_in_domain': 'Hyphen in Domain',
+                            'number_of_digits': 'Number of Digits',
+                            'tld_popularity': 'TLD Popularity',
+                            'suspicious_file_extension': 'Suspicious File Extension',
+                            'domain_name_length': 'Domain Name Length',
+                            'percentage_numeric_chars': 'Numeric Character Percentage'
+                            } %}
+
+                            {% set feature_notes = {
+                            'url_length': 'Total characters in the full URL. More than 75 characters is used as a
+                            warning signal by this project.',
+                            'has_ip_address': '1 means the hostname is an IP address; 0 means a domain name is used.',
+                            'dot_count': 'Counts periods in the full URL. Useful for structure review, but not a verdict
+                            by itself.',
+                            'https_flag': '1 means HTTPS is used; 0 means the URL uses HTTP without HTTPS.',
+                            'url_entropy': 'Measures character randomness. Higher entropy can indicate a less
+                            predictable URL string.',
+                            'token_count': 'Counts alphanumeric URL parts. More than 10 tokens contributes to this
+                            project’s URL-structure warning.',
+                            'subdomain_count': 'Counts subdomains before the main domain. More than 2 contributes to the
+                            domain heuristic.',
+                            'query_param_count': 'Counts URL query parameters. More than 3 contributes to the
+                            URL-structure heuristic.',
+                            'tld_length': 'Number of characters in the top-level domain suffix, such as com or in.',
+                            'path_length': 'Number of characters in the URL path after the hostname.',
+                            'has_hyphen_in_domain': '1 means the hostname contains a hyphen; 0 means no hyphen was
+                            found.',
+                            'number_of_digits': 'Counts numeric characters in the complete URL. More than 10 adds a
+                            numeric warning signal.',
+                            'tld_popularity': '1 means the suffix is in this project’s common-TLD list; 0 means it is
+                            not. This alone does not prove a site is unsafe.',
+                            'suspicious_file_extension': '1 means the URL path ends with a file type in the project’s
+                            suspicious-extension list; 0 means no match.',
+                            'domain_name_length': 'Number of characters in the hostname, excluding the URL path and
+                            query.',
+                            'percentage_numeric_chars': 'Percentage of all URL characters that are digits. This
+                            contributes to the numeric heuristic score.'
+                            } %}
+
+                            <div class="feature-summary">
+
+                                <span class="card-subtitle" style="margin:0;">
+                                    Extracted URL attributes supplied to the Random Forest model.
+                                </span>
+
+                                <span class="feature-count">
+                                    {{ feature_map|length if feature_map else 0 }}/16 FEATURES
+                                </span>
+
+                            </div>
+
+                            {% if feature_map %}
+
+                            <div class="feature-wrap">
+
+                                <table class="feature-table">
+
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Feature / Analysis</th>
+                                            <th style="text-align:right;">Value</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+
+                                        {% for feature, value in feature_map.items() %}
+
+                                        {% if loop.index <= 5 %} <tr>
+
+                                            <td class="feature-index">
+                                                {{ loop.index }}
+                                            </td>
+
+                                            <td class="feature-name">
+
+                                                {{ feature_labels.get(feature, feature.replace('_', ' ')|title) }}
+
+                                                <small class="feature-analysis">
+                                                    {{ feature_notes.get(feature, 'Extracted attribute used by the
+                                                    machine-learning model.') }}
+                                                </small>
+
+                                            </td>
+
+                                            <td class="feature-value">
+                                                {{ value }}
+                                            </td>
+
+                                            </tr>
+
+                                            {% endif %}
+
+                                            {% endfor %}
+
+                                    </tbody>
+
+                                </table>
+
+                            </div>
+
+                            {% if feature_map|length > 5 %}
+
+                            <details class="feature-more">
+
+                                <summary>
+                                    View remaining {{ feature_map|length - 5 }} features and analysis
+                                </summary>
+
+                                <div class="feature-wrap">
+
+                                    <table class="feature-table">
+
+                                        <thead>
+                                            <tr>
+                                                <th>#</th>
+                                                <th>Feature / Analysis</th>
+                                                <th style="text-align:right;">Value</th>
+                                            </tr>
+                                        </thead>
+
+                                        <tbody>
+
+                                            {% for feature, value in feature_map.items() %}
+
+                                            {% if loop.index > 5 %}
+
+                                            <tr>
+
+                                                <td class="feature-index">
+                                                    {{ loop.index }}
+                                                </td>
+
+                                                <td class="feature-name">
+
+                                                    {{ feature_labels.get(feature, feature.replace('_', ' ')|title) }}
+
+                                                    <small class="feature-analysis">
+                                                        {{ feature_notes.get(feature, 'Extracted attribute used by the
+                                                        machine-learning model.') }}
+                                                    </small>
+
+                                                </td>
+
+                                                <td class="feature-value">
+                                                    {{ value }}
+                                                </td>
+
+                                            </tr>
+
+                                            {% endif %}
+
+                                            {% endfor %}
+
+                                        </tbody>
+
+                                    </table>
+
+                                </div>
+
+                            </details>
+
+                            {% endif %}
+
+                            <p class="feature-note">
+                                Note: These are extracted URL characteristics, not 16 separate phishing probabilities.
+                                The Random Forest model uses the combined feature values to produce the final
+                                prediction.
+                            </p>
+
+                            {% else %}
+
+                            <div class="reason">
+                                <span class="reason-icon">!</span>
+                                <div>Feature details are not available for this scan.</div>
+                            </div>
+
+                            {% endif %}
+
+                        </section>
+
+                    </div>
+
+                </div>
+
+                <!-- ACTION BUTTONS -->
+                <div class="actions">
+
+                    <a href="/dashboard#scanner" class="action-btn primary-btn">
+                        ⌕ Scan Another URL
+                    </a>
+
+                    <a href="/dashboard" class="action-btn secondary-btn">
+                        ⌂ Back to Dashboard
+                    </a>
+
+                </div>
+
+                <!-- FOOTER -->
+                <footer class="footer">
+                    PhishGuard AI | AI-Based Phishing Detection System
+                    <br>
+                    Secure • Analyze • Protect
+                </footer>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- RISK BAR SCRIPT -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            document.querySelectorAll(".risk-fill[data-width]").forEach(function (bar) {
+
+                const rawValue = Number(bar.dataset.width);
+
+                const safeValue = Number.isFinite(rawValue)
+                    ? Math.max(0, Math.min(100, rawValue))
+                    : 0;
+
+                bar.style.width = safeValue + "%";
+
+            });
+
+        });
+    </script>
+
+    <!-- EXISTING AI VOICE ASSISTANT SCRIPT -->
+    <script src="{{ url_for('static', filename='js/voice.js') }}"></script>
+
+    <!-- RESULT PAGE VOICE CONTROLS -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const language = document.getElementById("voiceLanguage");
+            const toggle = document.getElementById("voiceToggle");
+            const play = document.getElementById("voicePlay");
+            const pause = document.getElementById("voicePause");
+            const resume = document.getElementById("voiceResume");
+            const stop = document.getElementById("voiceStop");
+            const status = document.getElementById("voiceStatus");
+
+            if (!window.PhishGuardVoice) {
+                console.warn("PhishGuardVoice script is not available.");
+                return;
+            }
+
+            const voice = window.PhishGuardVoice;
+
+            if (language) {
+
+                const savedLanguage =
+                    localStorage.getItem("phishguardVoiceLanguage");
+
+                if (savedLanguage === "hi" || savedLanguage === "en") {
+                    language.value = savedLanguage;
+                    voice.setLanguage(savedLanguage);
+                }
+
+                language.addEventListener("change", function () {
+
+                    voice.setLanguage(language.value);
+
+                    localStorage.setItem(
+                        "phishguardVoiceLanguage",
+                        language.value
+                    );
+
+                    if (status) {
+                        status.textContent =
+                            language.value === "hi"
+                                ? "Hindi Voice Selected"
+                                : "English Voice Selected";
+                    }
+
+                });
+
+            }
+
+            if (toggle) {
+
+                toggle.addEventListener("click", function () {
+
+                    voice.toggle();
+
+                    toggle.textContent =
+                        toggle.textContent.includes("ON")
+                            ? "Voice OFF"
+                            : "Voice ON";
+
+                });
+
+            }
+
+            if (play) {
+
+                play.addEventListener("click", function () {
+
+                    const message =
+                        language && language.value === "hi"
+                            ? "PhishGuard AI scan result. " +
+                            "Website ka result {{ result }} hai. " +
+                            "AI confidence {{ confidence }} percent hai."
+                            : "PhishGuard AI scan result. " +
+                            "Website result is {{ result }}. " +
+                            "AI confidence is {{ confidence }} percent.";
+
+                    voice.speak(message);
+
+                    if (status) {
+                        status.textContent = "Playing scan result...";
+                    }
+
+                });
+
+            }
+
+            if (pause) {
+
+                pause.addEventListener("click", function () {
+
+                    voice.pause();
+
+                    if (status) {
+                        status.textContent = "Voice paused.";
+                    }
+
+                });
+
+            }
+
+            if (resume) {
+
+                resume.addEventListener("click", function () {
+
+                    voice.resume();
+
+                    if (status) {
+                        status.textContent = "Voice resumed.";
+                    }
+
+                });
+
+            }
+
+            if (stop) {
+
+                stop.addEventListener("click", function () {
+
+                    voice.stop();
+
+                    if (status) {
+                        status.textContent = "Voice stopped.";
+                    }
+
+                });
+
+            }
+
+        });
+    </script>
+
+</body>
+
+</html>

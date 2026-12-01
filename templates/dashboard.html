@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhishGuard AI | Dashboard</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #020d18;
+            --sidebar: #031321;
+            --panel: #071d30;
+            --panel2: #09283f;
+            --border: #075477;
+            --cyan: #00d9ff;
+            --blue: #078cff;
+            --green: #00e6a0;
+            --red: #ff4e70;
+            --purple: #a477ff;
+            --text: #edf7ff;
+            --muted: #8ba6bd;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: Inter, Arial, sans-serif;
+            font-size: 15px;
+        }
+
+        .app {
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            position: fixed;
+            inset: 0 auto 0 0;
+            width: 190px;
+            padding: 18px 12px;
+            background: var(--sidebar);
+            border-right: 1px solid #07334c;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 4px 5px 22px;
+            border-bottom: 1px solid #12364d;
+        }
+
+        .brand-icon {
+            font-size: 29px;
+            color: var(--cyan);
+        }
+
+        .brand h2 {
+            font-size: 19px;
+            white-space: nowrap;
+        }
+
+        .brand h2 span {
+            color: var(--cyan);
+        }
+
+        .brand small {
+            display: block;
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 4px;
+        }
+
+        .nav-label {
+            color: #63849d;
+            font-size: 11px;
+            letter-spacing: 1.2px;
+            margin: 24px 7px 10px;
+        }
+
+        .nav a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #c4d5e5;
+            text-decoration: none;
+            padding: 14px 10px;
+            margin: 4px 0;
+            border-radius: 7px;
+            font-size: 14px;
+            transition: .2s;
+        }
+
+        .nav a span {
+            font-size: 20px;
+            width: 19px;
+            text-align: center;
+        }
+
+        .nav a:hover,
+        .nav a.active {
+            color: white;
+            background: linear-gradient(90deg, #07517c, #008eaf);
+            box-shadow: 0 0 14px #00cfff35;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            text-align: center;
+            padding: 15px 8px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: linear-gradient(145deg, #092b43, #041525);
+        }
+
+        .sidebar-bottom .art {
+            color: var(--cyan);
+            font-size: 36px;
+            margin-bottom: 8px;
+        }
+
+        .sidebar-bottom strong {
+            display: block;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .sidebar-bottom small {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 5px;
+        }
+
+        /* MAIN AND HEADER */
+        .main {
+            margin-left: 190px;
+            min-width: 0;
+        }
+
+        .topbar {
+            min-height: 58px;
+            padding: 10px 23px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            background: #041727;
+            border-bottom: 1px solid #103b54;
+        }
+
+        .portal {
+            color: var(--cyan);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 17px;
+        }
+
+        .notification {
+            font-size: 17px;
+            color: #d9eaff;
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .avatar {
+            width: 29px;
+            height: 29px;
+            border: 1px solid var(--cyan);
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            color: var(--cyan);
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .profile strong {
+            font-size: 12px;
+        }
+
+        .profile small {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 3px;
+        }
+
+        .content {
+            max-width: 1500px;
+            margin: auto;
+            padding: 22px 24px 28px;
+        }
+
+        .page-heading {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .page-heading .icon {
+            color: var(--cyan);
+            font-size: 29px;
+        }
+
+        .page-heading h1 {
+            font-size: 25px;
+        }
+
+        .page-heading p {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        /* STATISTICS CARDS */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 13px;
+            margin-bottom: 18px;
+        }
+
+        .stat-card {
+            min-width: 0;
+            min-height: 105px;
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 17px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: linear-gradient(135deg, #09283f, #061727);
+            text-decoration: none;
+            color: var(--text);
+            transition: .2s;
+            cursor: pointer;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 18px #00d9ff35;
+        }
+
+        .stat-icon {
+            width: 42px;
+            height: 42px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            border-radius: 9px;
+            font-size: 21px;
+            background: #008dcb22;
+            color: var(--cyan);
+        }
+
+        .stat-card h3 {
+            font-size: 14px;
+            color: #dceafa;
+        }
+
+        .stat-card strong {
+            display: block;
+            font-size: 29px;
+            margin: 4px 0;
+        }
+
+        .stat-card small {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .stat-card.red {
+            border-color: #96364f;
+        }
+
+        .stat-card.red .stat-icon {
+            color: var(--red);
+            background: #ff426622;
+        }
+
+        .stat-card.green {
+            border-color: #008b69;
+        }
+
+        .stat-card.green .stat-icon {
+            color: var(--green);
+            background: #00e6a022;
+        }
+
+        .stat-card.purple {
+            border-color: #6547a4;
+        }
+
+        .stat-card.purple .stat-icon {
+            color: var(--purple);
+            background: #a477ff22;
+        }
+
+        .stat-card:focus-visible,
+        .nav a:focus-visible {
+            outline: 2px solid var(--cyan);
+            outline-offset: 3px;
+        }
+
+        /* DASHBOARD PANELS */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1.35fr 1fr;
+            gap: 14px;
+            margin-bottom: 15px;
+        }
+
+        .lower-grid {
+            display: grid;
+            grid-template-columns: .8fr 1.8fr;
+            gap: 14px;
+        }
+
+        .panel {
+            min-width: 0;
+            padding: 20px;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            background: linear-gradient(145deg, #09243b, #051525);
+            box-shadow: 0 5px 18px #0004;
+        }
+
+        .panel-heading {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .heading-icon {
+            font-size: 23px;
+            color: var(--cyan);
+        }
+
+        .panel-heading h3 {
+            font-size: 16px;
+        }
+
+        .panel-heading p {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        /* URL SCANNER */
+        .scanner-form {
+            display: flex;
+            gap: 9px;
+            margin: 15px 0;
+        }
+
+        .scanner-form input {
+            flex: 1;
+            min-width: 0;
+            padding: 14px;
+            border: 1px solid #087eaa;
+            border-radius: 7px;
+            background: #031426;
+            color: white;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .scanner-form input:focus {
+            border-color: var(--cyan);
+            box-shadow: 0 0 10px #00d9ff33;
+        }
+
+        .analyze-btn {
+            border: 0;
+            border-radius: 7px;
+            padding: 12px 18px;
+            background: var(--cyan);
+            color: #001421;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .analyze-btn:hover {
+            background: #75edff;
+        }
+
+        /* VOICE ASSISTANT - PRESERVED */
+        .voice-panel {
+            border: 1px solid #075b75;
+            border-radius: 8px;
+            padding: 13px;
+            background: #041a2b;
+        }
+
+        .voice-title {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin-bottom: 12px;
+        }
+
+        .voice-title>span {
+            font-size: 22px;
+        }
+
+        .voice-title h3 {
+            font-size: 14px;
+        }
+
+        .voice-title p {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 3px;
+        }
+
+        .voice-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+
+        .voice-controls select,
+        .voice-controls button {
+            border: 1px solid #17617b;
+            border-radius: 5px;
+            padding: 9px 11px;
+            background: #09283c;
+            color: #eaf7ff;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .voice-controls button:hover {
+            border-color: var(--cyan);
+            color: var(--cyan);
+        }
+
+        #voiceToggle {
+            color: var(--green);
+            border-color: #008b69;
+        }
+
+        #voiceStatus {
+            margin-top: 10px;
+            padding: 8px;
+            border-radius: 5px;
+            color: var(--green);
+            background: #00e6a018;
+            font-size: 11px;
+        }
+
+        .scanner-features {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 9px;
+            padding-top: 14px;
+            margin-top: 14px;
+            border-top: 1px solid #123a53;
+        }
+
+        .feature {
+            text-align: center;
+            color: var(--cyan);
+            font-size: 15px;
+        }
+
+        .feature strong {
+            display: block;
+            color: #e7f5ff;
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        .feature small {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 3px;
+        }
+
+        /* MODEL INFORMATION */
+        .model-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 13px 0;
+            border-bottom: 1px solid #12334a;
+            font-size: 13px;
+        }
+
+        .model-row:last-child {
+            border-bottom: 0;
+        }
+
+        .model-row span {
+            color: #a8bfd2;
+        }
+
+        .model-row strong {
+            color: var(--cyan);
+            text-align: right;
+        }
+
+        .model-art {
+            color: var(--cyan);
+            font-size: 57px;
+            text-shadow: 0 0 20px #00cfff88;
+            padding: 7px;
+        }
+
+        /* THREAT DISTRIBUTION */
+        .threat-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            padding: 12px 0;
+        }
+
+        .donut {
+            width: 145px;
+            height: 145px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: conic-gradient(var(--green) 0 calc(var(--safe) * 1%),
+                    var(--red) calc(var(--safe) * 1%) 100%);
+            box-shadow: 0 0 16px #00e6a033;
+        }
+
+        .donut-inner {
+            width: 105px;
+            height: 105px;
+            border-radius: 50%;
+            background: #071b2d;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .donut-inner strong {
+            font-size: 27px;
+        }
+
+        .donut-inner small {
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        .legend {
+            font-size: 13px;
+            line-height: 2.2;
+        }
+
+        .legend span {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+            margin-right: 6px;
+        }
+
+        .safe-dot {
+            background: var(--green);
+        }
+
+        .threat-dot {
+            background: var(--red);
+        }
+
+        /* HISTORY TABLE */
+        .history-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 9px;
+            flex-wrap: wrap;
+            margin-bottom: 13px;
+        }
+
+        .history-actions {
+            display: flex;
+            gap: 7px;
+        }
+
+        .history-actions input {
+            width: 155px;
+            min-width: 0;
+            padding: 10px;
+            border: 1px solid #075078;
+            border-radius: 6px;
+            background: #031426;
+            color: white;
+            font-size: 12px;
+        }
+
+        .history-actions a {
+            text-decoration: none;
+            color: #001421;
+            background: var(--cyan);
+            border-radius: 6px;
+            padding: 10px 12px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 420px;
+        }
+
+        th {
+            background: #0b2c47;
+            color: #d7eaff;
+            text-align: left;
+            padding: 13px 10px;
+            font-size: 12px;
+        }
+
+        td {
+            border-bottom: 1px solid #12334a;
+            padding: 13px 10px;
+            font-size: 12px;
+            color: #d8e7f4;
+        }
+
+        .scan-url-link {
+            color: #d8e7f4;
+            text-decoration: none;
+        }
+
+        .scan-url-link:hover {
+            color: var(--cyan);
+            text-decoration: underline;
+        }
+
+        .result-safe,
+        .result-danger {
+            padding: 5px 8px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 10px;
+        }
+
+        .result-safe {
+            color: var(--green);
+            background: #00e6a020;
+        }
+
+        .result-danger {
+            color: var(--red);
+            background: #ff4e7020;
+        }
+
+        .score {
+            color: var(--cyan);
+            font-weight: 700;
+        }
+
+        .empty {
+            text-align: center;
+            color: var(--muted);
+            padding: 20px;
+        }
+
+        .footer {
+            text-align: center;
+            color: #67839b;
+            font-size: 11px;
+            padding: 20px 0 5px;
+        }
+
+        /* RESPONSIVE DESIGN */
+        @media(max-width:1050px) {
+            .sidebar {
+                width: 165px;
+            }
+
+            .main {
+                margin-left: 165px;
+            }
+
+            .content {
+                padding: 16px;
+            }
+
+            .stats {
+                gap: 7px;
+            }
+
+            .stat-card {
+                padding: 9px;
+                gap: 7px;
+            }
+
+            .stat-card strong {
+                font-size: 19px;
+            }
+        }
+
+        @media(max-width:800px) {
+
+            .dashboard-grid,
+            .lower-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .model-art {
+                font-size: 45px;
+            }
+        }
+
+        @media(max-width:560px) {
+            .sidebar {
+                width: 57px;
+                padding: 12px 5px;
+            }
+
+            .brand {
+                justify-content: center;
+                padding: 0 0 17px;
+            }
+
+            .brand>div:last-child,
+            .nav-label {
+                display: none;
+            }
+
+            .nav a {
+                justify-content: center;
+                padding: 11px 4px;
+                font-size: 0;
+            }
+
+            .nav a span {
+                font-size: 17px;
+            }
+
+            .sidebar-bottom {
+                display: none;
+            }
+
+            .main {
+                margin-left: 57px;
+            }
+
+            .topbar {
+                padding: 10px;
+            }
+
+            .profile {
+                display: none;
+            }
+
+            .content {
+                padding: 10px;
+            }
+
+            .page-heading h1 {
+                font-size: 17px;
+            }
+
+            .stats {
+                gap: 6px;
+            }
+
+            .stat-card {
+                min-height: 76px;
+                padding: 7px;
+            }
+
+            .stat-icon {
+                width: 30px;
+                height: 30px;
+                font-size: 15px;
+            }
+
+            .stat-card h3 {
+                font-size: 9px;
+            }
+
+            .stat-card strong {
+                font-size: 17px;
+            }
+
+            .stat-card small {
+                font-size: 7px;
+            }
+
+            .scanner-form {
+                flex-direction: column;
+            }
+
+            .analyze-btn {
+                padding: 11px;
+            }
+
+            .scanner-features {
+                grid-template-columns: repeat(2, 1fr);
+                row-gap: 12px;
+            }
+
+            .history-actions {
+                width: 100%;
+            }
+
+            .history-actions input {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    {% set total = total_scans|default(0)|int %}
+    {% set safe = safe_urls|default(0)|int %}
+    {% set threats = threats_detected|default(0)|int %}
+
+    {% if total > 0 %}
+    {% set safe_percent = (safe / total * 100)|round(1) %}
+    {% else %}
+    {% set safe_percent = 0 %}
+    {% endif %}
+
+    <div class="app">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="brand">
+                <div class="brand-icon">🛡️</div>
+                <div>
+                    <strong>PhishGuard</strong>
+                    <small>AI SECURITY</small>
+                </div>
+            </div>
+
+            <div class="nav-label">MAIN MENU</div>
+
+            <nav class="nav">
+                <a href="/dashboard" class="active">
+                    <span>▦</span> Dashboard
+                </a>
+
+                <a href="/dashboard#scanner">
+                    <span>⌕</span> URL Scanner
+                </a>
+
+                <a href="/history">
+                    <span>◷</span> Scan History
+                </a>
+
+                <a href="/security-report">
+                    <span>▤</span> Security Report
+                </a>
+
+                <a href="/download-report">
+                    <span>⇩</span> Download Report
+                </a>
+
+                <a href="/dashboard#model">
+                    <span>◈</span> Model Information
+                </a>
+
+                <a href="/dashboard#about">
+                    <span>ⓘ</span> About Project
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <span>🛡️</span>
+                <div>
+                    <strong>PhishGuard AI</strong>
+                    <small>Stay Safe Online</small>
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main">
+
+            <!-- TOPBAR -->
+            <header class="topbar">
+                <div>
+                    <span class="topbar-label">SECURITY CENTER</span>
+                    <h2>Dashboard</h2>
+                </div>
+
+                <div class="profile">
+                    <span class="profile-icon">👤</span>
+                    <div>
+                        <strong>Administrator</strong>
+                        <small>Security Analyst</small>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content">
+
+                <!-- PAGE HEADING -->
+                <div class="page-heading">
+                    <div>
+                        <span class="section-tag">OVERVIEW</span>
+                        <h1>Welcome to PhishGuard AI</h1>
+                        <p>Monitor, detect and analyze suspicious URLs using AI.</p>
+                    </div>
+                    <span class="live-status">● SYSTEM ACTIVE</span>
+                </div>
+
+                <!-- STATISTICS -->
+                <section class="stats">
+
+                    <a href="{{ url_for('history') }}" class="stat-card">
+                        <div class="stat-icon blue">⌕</div>
+                        <div>
+                            <h3>Total Scans</h3>
+                            <strong>{{ total_scans|default(0) }}</strong>
+                            <small>All analyzed URLs</small>
+                        </div>
+                    </a>
+
+                    <a href="{{ url_for('history', result='phishing') }}" class="stat-card red">
+                        <div class="stat-icon red-icon">⚠</div>
+                        <div>
+                            <h3>Phishing Threats</h3>
+                            <strong>{{ threats_detected|default(0) }}</strong>
+                            <small>Detected threats</small>
+                        </div>
+                    </a>
+
+                    <a href="{{ url_for('history', result='safe') }}" class="stat-card green">
+                        <div class="stat-icon green-icon">✓</div>
+                        <div>
+                            <h3>Safe URLs</h3>
+                            <strong>{{ safe_urls|default(0) }}</strong>
+                            <small>Legitimate URLs</small>
+                        </div>
+                    </a>
+
+                    <div class="stat-card purple">
+                        <div class="stat-icon purple-icon">◈</div>
+                        <div>
+                            <h3>AI Confidence</h3>
+                            <strong>{{ ai_confidence|default('98.5%') }}</strong>
+                            <small>Model confidence</small>
+                        </div>
+                    </div>
+
+                </section>
+
+                <!-- SCANNER AND MODEL -->
+                <section class="dashboard-grid">
+
+                    <div class="panel scanner-panel" id="scanner">
+
+                        <div class="panel-heading">
+                            <div>
+                                <span class="section-tag">AI PROTECTION</span>
+                                <h2>URL Security Scanner</h2>
+                                <p>Enter a URL to check whether it is safe or phishing.</p>
+                            </div>
+                            <span class="panel-icon">🔍</span>
+                        </div>
+
+                        <form class="scanner-form" id="dashboardScanForm" action="/scan" method="POST">
+
+                            <input type="text" name="url" id="dashboardUrlInput" placeholder="https://example.com"
+                                autocomplete="off" required>
+
+                            <button class="analyze-btn" id="dashboardAnalyzeBtn" type="submit">
+                                ⌕ Analyze URL
+                            </button>
+
+                        </form>
+
+                        <div class="scanner-features">
+                            <div>
+                                <span>⚡</span>
+                                <strong>Fast Analysis</strong>
+                                <small>Real-time detection</small>
+                            </div>
+
+                            <div>
+                                <span>🤖</span>
+                                <strong>AI Powered</strong>
+                                <small>Random Forest</small>
+                            </div>
+
+                            <div>
+                                <span>🔎</span>
+                                <strong>16 URL Features</strong>
+                                <small>Feature extraction</small>
+                            </div>
+
+                            <div>
+                                <span>📊</span>
+                                <strong>Model Accuracy</strong>
+                                <small>Training result: 99.97%</small>
+                            </div>
+                        </div>
+
+                        <!-- AI VOICE ASSISTANT: ORIGINAL CONTROLS -->
+                        <div class="voice-panel" id="voicePanel">
+
+                            <div class="voice-title">
+                                <span>🎙️</span>
+                                <div>
+                                    <h3>AI Voice Assistant</h3>
+                                    <p>Voice-enabled phishing security analysis</p>
+                                </div>
+                            </div>
+
+                            <div class="voice-controls">
+                                <select id="voiceLanguage">
+                                    <option value="en">English</option>
+                                    <option value="hi">Hindi</option>
+                                </select>
+
+                                <button type="button" id="voiceToggle">Voice ON</button>
+                                <button type="button" id="voicePlay">▶ Play</button>
+                                <button type="button" id="voicePause">Ⅱ Pause</button>
+                                <button type="button" id="voiceResume">▶ Resume</button>
+                                <button type="button" id="voiceStop">■ Stop</button>
+                            </div>
+
+                            <p id="voiceStatus">Voice Assistant Ready</p>
+
+                        </div>
+
+                    </div>
+
+                    <!-- MODEL INFORMATION -->
+                    <div class="panel model-panel" id="model">
+
+                        <div class="panel-heading">
+                            <div>
+                                <span class="section-tag">TECHNOLOGY</span>
+                                <h2>AI Model Information</h2>
+                                <p>Machine learning system details</p>
+                            </div>
+                            <span class="panel-icon">🧠</span>
+                        </div>
+
+                        <div class="model-art">🤖</div>
+
+                        <div class="model-info">
+                            <div>
+                                <span>Algorithm</span>
+                                <strong>Random Forest</strong>
+                            </div>
+
+                            <div>
+                                <span>URL Features</span>
+                                <strong>16 Features</strong>
+                            </div>
+
+                            <div>
+                                <span>Dataset</span>
+                                <strong>100,000 URLs</strong>
+                            </div>
+
+                            <div>
+                                <span>Technology</span>
+                                <strong>Python / Flask</strong>
+                            </div>
+
+                            <div>
+                                <span>Database</span>
+                                <strong>SQLite</strong>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </section>
+                <!-- THREAT DISTRIBUTION AND RECENT HISTORY -->
+                <section class="lower-grid">
+
+                    <!-- THREAT DISTRIBUTION -->
+                    <div class="panel">
+
+                        <div class="panel-heading">
+                            <div>
+                                <span class="section-tag">ANALYTICS</span>
+                                <h2>Threat Distribution</h2>
+                                <p>Safe URLs versus detected phishing URLs</p>
+                            </div>
+                            <span class="panel-icon">📊</span>
+                        </div>
+
+                        <div class="distribution-content">
+
+                            <div class="donut" style="--safe: {{ safe_percent }};">
+
+                                <div class="donut-inner">
+                                    <strong>{{ total_scans|default(0) }}</strong>
+                                    <small>Total Scans</small>
+                                </div>
+
+                            </div>
+
+                            <div class="distribution-legend">
+
+                                <div class="legend-item">
+                                    <span class="legend-dot safe-dot"></span>
+                                    <div>
+                                        <strong>Safe URLs</strong>
+                                        <small>{{ safe_urls|default(0) }} detected</small>
+                                    </div>
+                                </div>
+
+                                <div class="legend-item">
+                                    <span class="legend-dot threat-dot"></span>
+                                    <div>
+                                        <strong>Phishing Threats</strong>
+                                        <small>{{ threats_detected|default(0) }} detected</small>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- RECENT SCAN HISTORY -->
+                    <div class="panel history-panel">
+
+                        <div class="panel-heading history-heading">
+                            <div>
+                                <span class="section-tag">ACTIVITY</span>
+                                <h2>Recent Scan History</h2>
+                                <p>Your latest analyzed URLs</p>
+                            </div>
+
+                            <div class="history-actions">
+                                <input type="search" id="historySearch" placeholder="Search URL..."
+                                    aria-label="Search scan history">
+
+                                <a href="/history" class="view-all">
+                                    View All →
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="table-wrapper">
+
+                            <table class="history-table" id="historyTable">
+
+                                <thead>
+                                    <tr>
+                                        <th>URL</th>
+                                        <th>RESULT</th>
+                                        <th>CONFIDENCE</th>
+                                        <th>DATE</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+
+                                    {% for scan in recent_scans|default([]) %}
+
+                                    <tr>
+                                        <td>
+                                            <a class="scan-url-link" href="/history" title="Open scan history">
+                                                {{ scan['url'] }}
+                                            </a>
+                                        </td>
+
+                                        <td>
+                                            {% if scan['result']|lower == 'phishing' %}
+                                            <span class="result-badge phishing-badge">
+                                                ⚠ Phishing
+                                            </span>
+                                            {% else %}
+                                            <span class="result-badge safe-badge">
+                                                ✓ Safe
+                                            </span>
+                                            {% endif %}
+                                        </td>
+
+                                        <td>
+                                            {{ scan['score'] }}%
+                                        </td>
+
+                                        <td>
+                                            {{ scan['created_at'] }}
+                                        </td>
+                                    </tr>
+
+                                    {% else %}
+
+                                    <tr>
+                                        <td colspan="4" class="empty-history">
+                                            No scan history available yet.
+                                        </td>
+                                    </tr>
+
+                                    {% endfor %}
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- FOOTER -->
+                <footer class="footer" id="about">
+                    <div>
+                        <strong>🛡️ PhishGuard AI</strong>
+                        <p>AI-Based Phishing URL Detection System</p>
+                    </div>
+
+                    <span>Developed for MCA Academic Project</span>
+                </footer>
+
+            </div>
+        </main>
+
+    </div>
+
+    <!-- ORIGINAL VOICE ASSISTANT SCRIPT -->
+    <script src="{{ url_for('static', filename='js/voice.js') }}"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            // HISTORY SEARCH
+            const searchInput = document.getElementById("historySearch");
+
+            if (searchInput) {
+                searchInput.addEventListener("input", function () {
+
+                    const search = this.value.toLowerCase();
+
+                    document.querySelectorAll("#historyTable tbody tr")
+                        .forEach(row => {
+
+                            row.style.display =
+                                row.innerText.toLowerCase().includes(search)
+                                    ? ""
+                                    : "none";
+
+                        });
+                });
+            }
+
+            // VOICE ASSISTANT
+            const language = document.getElementById("voiceLanguage");
+            const toggle = document.getElementById("voiceToggle");
+            const play = document.getElementById("voicePlay");
+            const pause = document.getElementById("voicePause");
+            const resume = document.getElementById("voiceResume");
+            const stop = document.getElementById("voiceStop");
+            const status = document.getElementById("voiceStatus");
+            const form = document.getElementById("dashboardScanForm");
+
+            if (!window.PhishGuardVoice || !form) {
+                console.error("Voice Assistant or scanner form not available.");
+                return;
+            }
+
+            const savedLanguage = localStorage.getItem("phishguardVoiceLanguage");
+
+            if (savedLanguage === "hi" || savedLanguage === "en") {
+                language.value = savedLanguage;
+                PhishGuardVoice.setLanguage(savedLanguage);
+            }
+
+            language.addEventListener("change", function () {
+
+                PhishGuardVoice.setLanguage(language.value);
+
+                localStorage.setItem(
+                    "phishguardVoiceLanguage",
+                    language.value
+                );
+
+                status.textContent = "Language changed successfully.";
+
+            });
+
+            toggle.addEventListener("click", function () {
+
+                PhishGuardVoice.toggle();
+
+                toggle.textContent =
+                    toggle.textContent.includes("ON")
+                        ? "Voice OFF"
+                        : "Voice ON";
+
+                status.textContent = "Voice setting updated.";
+
+            });
+
+            play.addEventListener("click", function () {
+
+                const message = language.value === "hi"
+                    ? "PhishGuard AI mein aapka swagat hai. Apna URL scan karne ke liye enter karein."
+                    : "Welcome to PhishGuard AI. Enter a URL to scan it for phishing threats.";
+
+                PhishGuardVoice.speak(message);
+
+                status.textContent = "Playing voice assistant.";
+
+            });
+
+            pause.addEventListener("click", function () {
+
+                PhishGuardVoice.pause();
+                status.textContent = "Voice paused.";
+
+            });
+
+            resume.addEventListener("click", function () {
+
+                PhishGuardVoice.resume();
+                status.textContent = "Voice resumed.";
+
+            });
+
+            stop.addEventListener("click", function () {
+
+                PhishGuardVoice.stop();
+                status.textContent = "Voice stopped.";
+
+            });
+
+            // URL SCANNER SUBMISSION
+            form.addEventListener("submit", function (event) {
+
+                if (!form.checkValidity()) {
+                    return;
+                }
+
+                event.preventDefault();
+
+                status.textContent = "Analyzing URL...";
+
+                PhishGuardVoice.startAnalysis();
+
+                setTimeout(function () {
+                    form.submit();
+                }, language.value === "hi" ? 3500 : 3000);
+
+            });
+
+        });
+    </script>
+
+</body>
+
+</html>

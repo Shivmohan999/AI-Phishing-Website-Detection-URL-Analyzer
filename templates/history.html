@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhishGuard AI | Scan History</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #07111f;
+            color: #ffffff;
+        }
+
+        .page {
+            min-height: 100vh;
+            padding: 30px 20px 45px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #10243d;
+            font-size: 25px;
+        }
+
+        .brand h1 {
+            margin: 0;
+            font-size: 25px;
+        }
+
+        .brand h1 span {
+            color: #00e5ff;
+        }
+
+        .brand p {
+            margin: 4px 0 0;
+            color: #8298ad;
+            font-size: 13px;
+        }
+
+        .status {
+            padding: 9px 15px;
+            border: 1px solid #1f4059;
+            border-radius: 20px;
+            color: #65e6ff;
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .title-section {
+            margin-bottom: 22px;
+        }
+
+        .eyebrow {
+            color: #00e5ff;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+        }
+
+        .title-section h2 {
+            margin: 0;
+            font-size: 34px;
+        }
+
+        .title-section p {
+            color: #7f95aa;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+
+        .stat-card {
+            background: #0c1a2b;
+            border: 1px solid #19344c;
+            border-radius: 18px;
+            padding: 22px;
+        }
+
+        .stat-label {
+            color: #8298ad;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-value {
+            margin-top: 9px;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .blue {
+            color: #00e5ff;
+        }
+
+        .red {
+            color: #ff6074;
+        }
+
+        .green {
+            color: #35e58c;
+        }
+
+        .history-card {
+            background: #0c1a2b;
+            border: 1px solid #19344c;
+            border-radius: 20px;
+            padding: 24px;
+        }
+
+        .history-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 18px;
+            margin-bottom: 20px;
+        }
+
+        .history-top h3 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .search {
+            width: 300px;
+            max-width: 100%;
+            padding: 12px 15px;
+            border-radius: 11px;
+            border: 1px solid #24435b;
+            background: #081522;
+            color: #ffffff;
+            outline: none;
+        }
+
+        .search:focus {
+            border-color: #00e5ff;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 760px;
+        }
+
+        th {
+            text-align: left;
+            padding: 14px 12px;
+            color: #718aa1;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 1px solid #1b374e;
+        }
+
+        td {
+            padding: 16px 12px;
+            border-bottom: 1px solid #142c40;
+            font-size: 13px;
+            vertical-align: middle;
+        }
+
+        tr:hover td {
+            background: #0a1726;
+        }
+
+        .number {
+            color: #526b80;
+        }
+
+        .url {
+            max-width: 470px;
+            word-break: break-all;
+            color: #c7d5e0;
+            line-height: 1.5;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 7px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .badge-safe {
+            background: rgba(53, 229, 140, 0.10);
+            border: 1px solid rgba(53, 229, 140, 0.30);
+            color: #35e58c;
+        }
+
+        .badge-phishing {
+            background: rgba(255, 92, 112, 0.10);
+            border: 1px solid rgba(255, 92, 112, 0.30);
+            color: #ff6074;
+        }
+
+        .risk-score {
+            font-weight: bold;
+            color: #00e5ff;
+        }
+
+        .date {
+            color: #8da2b4;
+            white-space: nowrap;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 55px 20px;
+            color: #71869a;
+        }
+
+        .empty-icon {
+            font-size: 38px;
+            margin-bottom: 10px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        .btn {
+            flex: 1;
+            text-decoration: none;
+            text-align: center;
+            padding: 14px 18px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .primary {
+            background: #00d9f5;
+            color: #06111d;
+        }
+
+        .secondary {
+            background: #102438;
+            border: 1px solid #21415b;
+            color: #b8d0df;
+        }
+
+        .footer {
+            text-align: center;
+            color: #526b81;
+            font-size: 12px;
+            margin-top: 24px;
+        }
+
+        @media (max-width: 750px) {
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                align-items: flex-start;
+            }
+
+            .status {
+                display: none;
+            }
+
+            .history-top {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search {
+                width: 100%;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+
+            .title-section h2 {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page">
+        <div class="container">
+
+            <header class="header">
+                <div class="brand">
+                    <div class="brand-icon">🛡️</div>
+                    <div>
+                        <h1>PhishGuard <span>AI</span></h1>
+                        <p>AI-Based Phishing Detection System</p>
+                    </div>
+                </div>
+
+                <div class="status">● SECURITY MONITORING</div>
+            </header>
+
+            <section class="title-section">
+                <div class="eyebrow">SECURITY OPERATIONS</div>
+                <h2>Scan History</h2>
+                <p>Review previously analyzed URLs and their AI security results.</p>
+            </section>
+
+            {% set total = scans|length %}
+            {% set phishing_count = scans|selectattr("result", "equalto", "Phishing")|list|length %}
+            {% set safe_count = scans|selectattr("result", "equalto", "Safe")|list|length %}
+
+            <section class="stats">
+                <div class="stat-card">
+                    <div class="stat-label">Total Scans</div>
+                    <div class="stat-value blue">{{ total }}</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-label">Threats Detected</div>
+                    <div class="stat-value red">{{ phishing_count }}</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-label">Safe URLs</div>
+                    <div class="stat-value green">{{ safe_count }}</div>
+                </div>
+            </section>
+
+            <section class="history-card">
+                <div class="history-top">
+                    <h3>📜 Recent Security Scans</h3>
+                    <input type="text" id="searchInput" class="search" placeholder="🔍 Search URL..."
+                        oninput="searchHistory()">
+                </div>
+
+                {% if scans %}
+                <div class="table-wrap">
+                    <table id="historyTable">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>URL</th>
+                                <th>Result</th>
+                                <th>Risk Score</th>
+                                <th>Date &amp; Time</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for scan in scans %}
+                            <tr>
+                                <td class="number">{{ loop.index }}</td>
+
+                                <td class="url">
+                                    {{ scan["url"] }}
+                                </td>
+
+                                <td>
+                                    {% if scan["result"] == "Phishing" %}
+                                    <span class="badge badge-phishing">
+                                        🔴 PHISHING
+                                    </span>
+                                    {% else %}
+                                    <span class="badge badge-safe">
+                                        🟢 SAFE
+                                    </span>
+                                    {% endif %}
+                                </td>
+
+                                <td class="risk-score">
+                                    {{ scan["score"] }}%
+                                </td>
+
+                                <td class="date">
+                                    {{ scan["created_at"] }}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                {% else %}
+                <div class="empty">
+                    <div class="empty-icon">📭</div>
+                    <div>No URL scans found yet.</div>
+                    <p>Scan a URL to see it listed here.</p>
+                </div>
+                {% endif %}
+            </section>
+
+            <div class="actions">
+                <a href="/scan" class="btn primary">
+                    🔎 SCAN ANOTHER URL
+                </a>
+
+                <a href="/dashboard" class="btn secondary">
+                    🏠 DASHBOARD
+                </a>
+            </div>
+
+            <div class="footer">
+                PhishGuard AI • AI-Based Phishing Detection System
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function searchHistory() {
+            const input = document
+                .getElementById("searchInput")
+                .value.toLowerCase();
+
+            const table = document.getElementById("historyTable");
+
+            if (!table) {
+                return;
+            }
+
+            const rows = table.querySelectorAll("tbody tr");
+
+            rows.forEach(function (row) {
+                const url = row
+                    .querySelector(".url")
+                    .innerText.toLowerCase();
+
+                row.style.display = url.includes(input) ? "" : "none";
+            });
+        }
+    </script>
+</body>
+
+</html>
